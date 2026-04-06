@@ -1,0 +1,11 @@
+companion.log
+last_url.txt
+__pycache__/
+*.pyc
+venv/
+dist/
+build/
+*.spec
+*.exe
+.idea/
+.vscode/

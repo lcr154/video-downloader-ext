@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Downloader</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 380px;
+      min-height: 100px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: #1a1d2e;
+      border-bottom: 1px solid #2d3748;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo {
+      width: 24px;
+      height: 24px;
+      background: linear-gradient(135deg, #e53e3e, #fc8181);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    .title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-icon {
+      background: none;
+      border: 1px solid #2d3748;
+      color: #718096;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .btn-icon:hover {
+      background: #2d3748;
+      color: #e2e8f0;
+    }
+
+    .companion-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      background: #1a1d2e;
+      border-bottom: 1px solid #2d3748;
+      font-size: 11px;
+      color: #718096;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #718096;
+    }
+
+    .status-dot.online { background: #48bb78; }
+    .status-dot.offline { background: #fc8181; }
+
+    .video-list {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .video-list::-webkit-scrollbar { width: 4px; }
+    .video-list::-webkit-scrollbar-track { background: transparent; }
+    .video-list::-webkit-scrollbar-thumb { background: #2d3748; border-radius: 2px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: #4a5568;
+    }
+
+    .empty-icon { font-size: 32px; margin-bottom: 8px; }
+    .empty-text { font-size: 13px; }
+    .empty-hint { font-size: 11px; margin-top: 4px; color: #2d3748; }
+
+    .video-item {
+      padding: 10px 16px;
+      border-bottom: 1px solid #1a1d2e;
+      transition: background 0.15s;
+    }
+
+    .video-item:hover { background: #1a1d2e; }
+
+    .video-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .video-thumb {
+      width: 100px;
+      height: 56px;
+      border-radius: 4px;
+      object-fit: cover;
+      background: #2d3748;
+      flex-shrink: 0;
+    }
+
+    .video-right {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .video-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .video-badge {
+      flex-shrink: 0;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      margin-top: 1px;
+    }
+
+    .badge-mp4 { background: #2b6cb0; color: #bee3f8; }
+    .badge-hls { background: #276749; color: #c6f6d5; }
+    .badge-dash { background: #553c9a; color: #e9d8fd; }
+    .badge-webm { background: #744210; color: #fefcbf; }
+    .badge-ts { background: #2d3748; color: #a0aec0; }
+    .badge-video { background: #2d3748; color: #a0aec0; }
+
+    .video-url {
+      font-size: 11px;
+      color: #a0aec0;
+      word-break: break-all;
+      line-height: 1.4;
+      flex: 1;
+    }
+
+    .video-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-download {
+      flex: 1;
+      padding: 6px 10px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .video-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .btn-ytdlp {
+      background: #276749;
+      color: #c6f6d5;
+    }
+
+    .btn-ytdlp:hover { background: #22543d; }
+    .btn-ytdlp:disabled {
+      background: #1a202c;
+      color: #4a5568;
+      cursor: not-allowed;
+    }
+
+    .btn-copy {
+      padding: 6px 8px;
+      background: #2d3748;
+      color: #a0aec0;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      transition: all 0.15s;
+    }
+
+    .btn-copy:hover { background: #4a5568; color: #e2e8f0; }
+
+    .quality-panel {
+      margin-top: 6px;
+      background: #1a1d2e;
+      border-radius: 6px;
+      padding: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .quality-panel.loading-formats {
+      justify-content: center;
+      color: #718096;
+      font-size: 11px;
+      padding: 10px;
+    }
+
+    .btn-quality {
+      padding: 5px 10px;
+      border: 1px solid #2d3748;
+      border-radius: 4px;
+      background: #0f1117;
+      color: #a0aec0;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-quality:hover {
+      background: #276749;
+      color: #c6f6d5;
+      border-color: #276749;
+    }
+
+    .btn-quality .size-hint {
+      font-size: 9px;
+      color: #4a5568;
+      display: block;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2d3748;
+      color: #e2e8f0;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 11px;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast.show { opacity: 1; }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #4a5568;
+      font-size: 12px;
+    }
+
+    .downloads-section {
+      border-top: 2px solid #2d3748;
+    }
+
+    .downloads-header {
+      padding: 8px 16px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #718096;
+      background: #1a1d2e;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .dl-item {
+      padding: 10px 16px;
+      border-bottom: 1px solid #1a1d2e;
+    }
+
+    .dl-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .dl-name {
+      font-size: 11px;
+      color: #a0aec0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 240px;
+    }
+
+    .dl-status {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .dl-status.downloading { background: #2b6cb0; color: #bee3f8; }
+    .dl-status.merging { background: #553c9a; color: #e9d8fd; }
+    .dl-status.done { background: #276749; color: #c6f6d5; }
+    .dl-status.error { background: #9b2c2c; color: #fed7d7; }
+    .dl-status.starting { background: #744210; color: #fefcbf; }
+
+    .dl-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: #2d3748;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .dl-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #2b6cb0, #4299e1);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .dl-bar.done {
+      background: linear-gradient(90deg, #276749, #48bb78);
+    }
+
+    .dl-bar.error {
+      background: #e53e3e;
+    }
+
+    .dl-details {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 4px;
+      font-size: 10px;
+      color: #4a5568;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="logo">▶</div>
+    <span class="title">Video Downloader</span>
+  </div>
+  <div class="header-actions">
+    <button class="btn-icon" id="refreshBtn" title="Refresh">↻</button>
+    <button class="btn-icon" id="clearBtn" title="Clear list">✕</button>
+  </div>
+</div>
+
+<div class="companion-status">
+  <div class="status-dot" id="companionDot"></div>
+  <span id="companionText">Checking companion app...</span>
+</div>
+
+<div class="video-list" id="videoList">
+  <div class="loading">Loading...</div>
+</div>
+
+<div class="downloads-section" id="downloadsSection" style="display:none">
+  <div class="downloads-header">Downloads</div>
+  <div id="downloadsList"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="popup.js"></script>
+</body>
+</html>

@@ -125,3 +125,7 @@ video-downloader-ext/
 ## License
 
 MIT
+
+---
+
+**More projects:** [lcr154.github.io](https://lcr154.github.io) | [ZenMind Bot](https://github.com/lcr154/zenmind-bot) | [SaveNet VPN Bot](https://github.com/lcr154/savenet-vpn-bot)
